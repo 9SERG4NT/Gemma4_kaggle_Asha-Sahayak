@@ -1,5 +1,5 @@
 """Hero header HTML: title, status chips and the 3D icon slot."""
-from asha_sahayak.config import OLLAMA_MODEL, USE_OLLAMA
+from asha_sahayak.config import HF_MODEL_ID, OLLAMA_MODEL, USE_OLLAMA
 from asha_sahayak.languages import LANGUAGES
 
 # Shown until (or instead of) the WebGL cross in assets/hero3d.js.
@@ -12,13 +12,19 @@ _HERO_FALLBACK_SVG = """
 """
 
 
+def model_label(model_id: str) -> str:
+    """Readable name for an HF model id: "google/gemma-4-31B-it" → "Gemma 4 31B"."""
+    name = model_id.rsplit("/", 1)[-1].removesuffix("-it")
+    return "Gemma 4 " + name[len("gemma-4-"):] if name.lower().startswith("gemma-4-") else name
+
+
 def make_header(backend_ok: bool, backend_msg: str) -> str:
     """Render the hero: title, status chips and the 3D icon slot."""
     dot_class = "dot-online" if backend_ok else "dot-offline"
     if USE_OLLAMA:
         backend, model_name, mode = "Ollama", OLLAMA_MODEL, "Offline-first"
     else:
-        backend, model_name, mode = "Cloud", "Gemma 4 31B", "Hosted demo"
+        backend, model_name, mode = "Cloud", model_label(HF_MODEL_ID), "Hosted demo"
     return f"""
 <div id="app-header">
   <div class="header-text">

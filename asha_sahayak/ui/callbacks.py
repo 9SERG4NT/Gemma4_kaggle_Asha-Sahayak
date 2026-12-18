@@ -16,7 +16,7 @@ def transcribe_audio(audio_path: str | None, lang_choice: str | None) -> str:
         return ""
     whisper_code = get_whisper_code(resolve_language(lang_choice))
     text = transcribe(audio_path, language_code=whisper_code)
-    return text or "⚠ Audio not understood — please try again or type symptoms below."
+    return text or "⚠ Audio not understood — please try again or type the symptoms instead."
 
 
 def analyze(image, symptom_text: str | None, lang_choice: str | None) -> Iterator[str]:

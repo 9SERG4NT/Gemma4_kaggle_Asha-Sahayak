@@ -57,6 +57,8 @@ def stream_ollama(
                 if not raw_line:
                     continue
                 chunk = json.loads(raw_line)
+                if "error" in chunk:  # e.g. model not pulled, out of memory
+                    raise InferenceError(f"Ollama error: {chunk['error']}")
                 accumulated += chunk.get("response", "")
                 yield accumulated
                 if chunk.get("done"):

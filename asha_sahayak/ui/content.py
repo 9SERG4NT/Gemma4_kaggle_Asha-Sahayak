@@ -1,27 +1,31 @@
 """Static copy and data for the UI: sample cases, placeholder text, page head, scroll helper."""
+from asha_sahayak.config import PROJECT_ROOT
+
+_SAMPLES = PROJECT_ROOT / "demo" / "sample_images"
 
 # (image, symptom text, dropdown choice). Symptom text may be in any language.
+# Absolute paths, so the app also starts from another working directory.
 # Image credits: demo/sample_images/CREDITS.md
 EXAMPLES = [
-    ["demo/sample_images/dog_bite.jpg",
+    [str(_SAMPLES / "dog_bite.jpg"),
      "कुत्र्याने हातावर चावा घेतला, जखमेतून थोडे रक्त येत आहे.",
      "Marathi (मराठी)"],
-    ["demo/sample_images/burn_blister.jpg",
+    [str(_SAMPLES / "burn_blister.jpg"),
      "गरम तेल से हाथ जल गया, बड़ा छाला बन गया है।",
      "Hindi (हिन्दी)"],
-    ["demo/sample_images/chickenpox.jpg",
+    [str(_SAMPLES / "chickenpox.jpg"),
      "৫ বছরের শিশু, দুই দিন ধরে জ্বর আর পেটে চুলকানিযুক্ত ফুসকুড়ি।",
      "Bengali (বাংলা)"],
-    ["demo/sample_images/ringworm.jpg",
+    [str(_SAMPLES / "ringworm.jpg"),
      "கையில் வட்ட வடிவ அரிப்பு தடிப்பு, இரண்டு வாரமாக பெரிதாகிறது.",
      "Tamil (தமிழ்)"],
-    ["demo/sample_images/scabies.jpg",
+    [str(_SAMPLES / "scabies.jpg"),
      "Itchy rash on the hand and between the fingers, worse at night. Children at home are itching too.",
      "Telugu (తెలుగు)"],
-    ["demo/sample_images/jaundice_eyes.jpg",
+    [str(_SAMPLES / "jaundice_eyes.jpg"),
      "Eyes yellow for 5 days, dark urine, no appetite, feels weak.",
      "Gujarati (ગુજરાતી)"],
-    ["demo/sample_images/cellulitis_infection.jpg",
+    [str(_SAMPLES / "cellulitis_infection.jpg"),
      "Leg is swollen, red, warm and painful since yesterday, mild fever.",
      "English (English)"],
 ]

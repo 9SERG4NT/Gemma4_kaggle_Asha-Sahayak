@@ -74,6 +74,13 @@ def test_ollama_bad_json_becomes_inference_error(monkeypatch, image):
         list(ollama.stream_ollama(image))
 
 
+def test_ollama_error_chunk_becomes_inference_error(monkeypatch, image):
+    resp = _ollama_response([{"error": "model 'gemma4:e4b' not found"}])
+    monkeypatch.setattr(requests, "post", MagicMock(return_value=resp))
+    with pytest.raises(InferenceError, match="not found"):
+        list(ollama.stream_ollama(image))
+
+
 def _tags(*names):
     resp = MagicMock()
     resp.json.return_value = {"models": [{"name": n} for n in names]}
