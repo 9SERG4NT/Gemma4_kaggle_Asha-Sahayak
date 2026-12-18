@@ -142,25 +142,39 @@ LANGUAGES: dict[str, dict] = {
 }
 
 
+DEFAULT_LANGUAGE = "English"
+
+# Order in which regions appear in the dropdown.
+REGION_ORDER = [
+    "South Asian",
+    "Southeast Asian",
+    "East Asian",
+    "European Major",
+    "Middle East & Central Asia",
+    "African",
+    "European Regional",
+    "Indigenous Americas",
+    "Pacific",
+]
+
+
+def _display_name(lang: str) -> str:
+    return f"{lang} ({LANGUAGES[lang]['native']})"
+
+
 def get_dropdown_choices() -> list[str]:
     """Return display strings sorted first by region order, then alphabetically."""
-    region_order = [
-        "South Asian",
-        "Southeast Asian",
-        "East Asian",
-        "European Major",
-        "Middle East & Central Asia",
-        "African",
-        "European Regional",
-        "Indigenous Americas",
-        "Pacific",
+    return [
+        _display_name(lang)
+        for region in REGION_ORDER
+        for lang in sorted(LANGUAGES)
+        if LANGUAGES[lang]["region"] == region
     ]
-    choices = []
-    for region in region_order:
-        for lang, info in sorted(LANGUAGES.items()):
-            if info["region"] == region:
-                choices.append(f"{lang} ({info['native']})")
-    return choices
+
+
+def get_default_choice() -> str:
+    """Return the dropdown display string for DEFAULT_LANGUAGE."""
+    return _display_name(DEFAULT_LANGUAGE)
 
 
 def parse_choice(choice: str) -> str:
@@ -171,6 +185,11 @@ def parse_choice(choice: str) -> str:
     """
     idx = choice.rfind(" (")
     return choice[:idx].strip() if idx != -1 else choice.strip()
+
+
+def resolve_language(choice: str | None) -> str:
+    """Language name for a dropdown value; DEFAULT_LANGUAGE when nothing is selected."""
+    return parse_choice(choice) if choice else DEFAULT_LANGUAGE
 
 
 def get_whisper_code(lang_name: str) -> str | None:

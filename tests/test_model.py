@@ -2,20 +2,30 @@
 Smoke tests: send a synthetic image to the model and verify the response
 contains the three required section concepts in the selected language.
 
-Run with: python -m pytest tests/ -v
+Run with: python -m pytest tests/ -v -m integration
 Requires Ollama running locally with gemma4:e4b pulled (USE_OLLAMA=true),
-OR HF_TOKEN set (USE_OLLAMA=false).
+OR HF_TOKEN set (USE_OLLAMA=false). Skipped automatically when no backend is
+available; deselect explicitly with: -m "not integration".
 """
-import sys
-import os
-from collections.abc import Generator
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
+import pytest
 from PIL import Image, ImageDraw
 
-from model import run_inference
+from config import HF_TOKEN, USE_OLLAMA
+from model import ollama_status, run_inference
 from utils import contains_devanagari
+
+
+def _backend_available() -> bool:
+    if USE_OLLAMA:
+        reachable, status = ollama_status()
+        return reachable and status == "ready"
+    return bool(HF_TOKEN)
+
+
+pytestmark = [
+    pytest.mark.integration,
+    pytest.mark.skipif(not _backend_available(), reason="no live model backend available"),
+]
 
 
 def _make_test_image() -> Image.Image:
@@ -27,11 +37,9 @@ def _make_test_image() -> Image.Image:
 
 
 def _collect(result) -> str:
-    """Consume a generator or return a string as-is."""
-    if isinstance(result, Generator):
-        chunks = list(result)
-        return chunks[-1] if chunks else ""
-    return result
+    """Consume the stream; the last chunk holds the full accumulated text."""
+    chunks = list(result)
+    return chunks[-1] if chunks else ""
 
 
 def test_inference_returns_devanagari():

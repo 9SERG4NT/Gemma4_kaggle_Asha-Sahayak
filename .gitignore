@@ -2,6 +2,11 @@
 .env
 *.env
 
+# Local self-signed TLS pair (webcam over LAN) — private key, never commit
+cert.pem
+key.pem
+*.pem
+
 # Python
 __pycache__/
 *.py[cod]

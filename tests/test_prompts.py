@@ -5,12 +5,7 @@ No model or Ollama required.
 
 Run with: python -m pytest tests/test_prompts.py -v
 """
-import sys
-import os
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from prompts import SYSTEM_PROMPT, build_system_prompt
+from prompts import SYSTEM_PROMPT, USER_PROMPT, build_system_prompt, build_user_prompt
 
 
 def test_language_placeholder_injected():
@@ -72,3 +67,15 @@ def test_output_language_rule_present():
 def test_no_other_script_rule():
     """Prompt must forbid Roman transliteration of native scripts."""
     assert "Roman transliteration" in SYSTEM_PROMPT
+
+
+def test_user_prompt_without_symptoms():
+    """No symptom text (None, empty, whitespace) yields just the base instruction."""
+    for empty in (None, "", "   \n"):
+        assert build_user_prompt(empty) == USER_PROMPT
+
+
+def test_user_prompt_includes_stripped_symptoms():
+    prompt = build_user_prompt("  fever for two days \n")
+    assert prompt.startswith(USER_PROMPT)
+    assert prompt.endswith("Symptom description: fever for two days")

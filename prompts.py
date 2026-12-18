@@ -1,3 +1,14 @@
+USER_PROMPT = "Please examine the patient's condition shown in this image."
+
+
+def build_user_prompt(symptom_text: str = "") -> str:
+    """Build the user turn: the fixed instruction plus optional symptom text."""
+    symptoms = (symptom_text or "").strip()
+    if not symptoms:
+        return USER_PROMPT
+    return f"{USER_PROMPT}\n\nSymptom description: {symptoms}"
+
+
 def build_system_prompt(language_name: str = "Marathi") -> str:
     """
     Build a fully dynamic system prompt for any target language.

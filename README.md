@@ -142,7 +142,7 @@ Expanded from 3 languages to **117 languages** across 9 regional groups. Cross-r
 Replaced the default Gradio theme with a fully custom animated CSS design featuring an animated gradient header, floating bubble decorations, glassmorphism-inspired cards, and a pulsing status indicator. Critical fix: removed `backdrop-filter: blur()` from all card elements because it creates a new CSS stacking context in Chromium that traps z-index and prevents the dropdown popup from rendering above sibling elements. The dropdown popup is anchored with `position: relative` on `.wrap` + `position: absolute; top: calc(100% + 4px)` on the popup list.
 
 ### Phase 5 — Dual Deployment
-Built a single `run_inference()` entry point that returns a streaming generator (Ollama) or a string (HF API) based on the `USE_OLLAMA` environment variable — no code changes between local and cloud deployment.
+Built a single `run_inference()` entry point that streams accumulated text from either Ollama or the HF API (chosen by the `USE_OLLAMA` environment variable), with failures surfaced as one `InferenceError` — no code changes between local and cloud deployment.
 
 ---
 
@@ -150,13 +150,17 @@ Built a single `run_inference()` entry point that returns a streaming generator 
 
 ```
 asha-sahayak/
-├── app.py              # Gradio UI — animated CSS, streaming output, 117 languages
-├── model.py            # Gemma 4 client: Ollama streaming + HF Inference API fallback
-├── prompts.py          # System prompt builder (language-injected, safety-enforced)
-├── audio.py            # faster-whisper STT, mic recording, language code lookup
-├── config.py           # All settings via environment variables
+├── app.py              # Entry point: wires the UI and launches Gradio (HTTPS if cert.pem/key.pem exist)
+├── ui.py               # Gradio layout, callbacks, header — 117 languages, streaming output
+├── assets/
+│   └── styles.css      # Animated theme (header, cards, dropdown, buttons)
+├── model.py            # Gemma 4 client: Ollama streaming + HF Inference API, one InferenceError
+├── prompts.py          # System + user prompt builders (language-injected, safety-enforced)
+├── audio.py            # faster-whisper STT
+├── config.py           # Environment-driven settings and tuning constants
 ├── languages.py        # 117-language registry: name, native script, Whisper code, region
-├── utils.py            # Image resize, Devanagari script detection
+├── utils.py            # Image resize, logging setup, Devanagari script detection
+├── compat.py           # gradio_client patch for Python 3.13 boolean JSON Schemas
 ├── requirements.txt    # Pinned Python dependencies
 ├── packages.txt        # System packages for HF Spaces (ffmpeg for audio)
 ├── demo/
@@ -164,8 +168,11 @@ asha-sahayak/
 ├── notebook/
 │   └── asha_sahayak.ipynb  # Kaggle walkthrough notebook
 └── tests/
-    ├── test_prompts.py # Static guardrail tests — no model needed, fast CI
-    └── test_model.py   # Smoke tests — require Ollama running with gemma4:e4b
+    ├── test_prompts.py     # Static guardrail tests — no model needed, fast CI
+    ├── test_languages.py   # Language registry / dropdown helpers
+    ├── test_model_unit.py  # Backends with the network mocked
+    ├── test_ui.py          # Callback and header behaviour
+    └── test_model.py       # Live smoke tests (marker: integration) — auto-skipped without a backend
 ```
 
 ---
@@ -239,7 +246,8 @@ In the Space **Settings → Variables**, add:
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server URL |
 | `OLLAMA_MODEL` | `gemma4:e4b` | Model tag in Ollama |
 | `HF_TOKEN` | — | Required when `USE_OLLAMA=false` |
-| `HF_MODEL_ID` | `google/gemma-4-e4b-it` | HF model ID for cloud inference |
+| `HF_MODEL_ID` | `google/gemma-4-31B-it` | HF model ID for cloud inference |
+| `HF_PROVIDER` | `featherless-ai` | Inference provider (`cheapest` / `fastest` also work) |
 | `WHISPER_MODEL_SIZE` | `small` | faster-whisper model size (`tiny`/`small`/`medium`) |
 | `GRADIO_SERVER_PORT` | `7860` | Local server port |
 | `GRADIO_SHARE` | `false` | `true` to generate a public Gradio share link |

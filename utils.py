@@ -5,12 +5,15 @@ from PIL import Image
 
 from config import MAX_IMAGE_DIMENSION
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
-
 logger = logging.getLogger(__name__)
+
+
+def setup_logging(level: int = logging.INFO) -> None:
+    """Configure root logging. Call once from the application entry point."""
+    logging.basicConfig(
+        level=level,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    )
 
 
 def resize_image(image: Image.Image) -> Image.Image:

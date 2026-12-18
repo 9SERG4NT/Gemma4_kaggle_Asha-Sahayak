@@ -1,0 +1,252 @@
+/* ASHA Sahayak — minimal green theme.
+   One accent colour on a near-white page, flat white cards, thin borders.
+   Motion lives only in the 3D header (assets/hero3d.js). */
+
+:root {
+    --green-900: #123D2A;
+    --green-700: #1B6B45;   /* primary accent */
+    --green-600: #23855A;
+    --green-100: #E3F1E8;
+    --green-50:  #F2F8F4;
+    --page:      #F7FAF8;
+    --card:      #FFFFFF;
+    --line:      #E2EAE5;
+    --text:      #17261E;
+    --muted:     #5F6F66;
+    --radius:    14px;
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+body, .gradio-container {
+    background: var(--page) !important;
+    color: var(--text) !important;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif !important;
+}
+.gradio-container { max-width: 1180px !important; margin: 0 auto !important; }
+footer { opacity: 0.55; }
+
+/* ─── Header ─────────────────────────────────────────────────────────────── */
+#app-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 168px;
+    padding: 26px 30px;
+    margin-bottom: 18px;
+    background: linear-gradient(120deg, #FFFFFF 0%, var(--green-50) 100%);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+}
+#app-header .header-text { position: relative; z-index: 1; max-width: 620px; }
+#app-header .header-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--green-700);
+    margin-bottom: 8px;
+}
+#app-header .header-title {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--green-900);
+}
+#app-header .header-title-native {
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 10px;
+    letter-spacing: 0;
+}
+#app-header .header-subtitle {
+    margin-top: 8px;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+/* 3D canvas slot; the static cross shows until WebGL takes over (or forever
+   if three.js can't load — the app is offline-first). */
+#hero3d {
+    position: relative;
+    flex: 0 0 240px;
+    height: 168px;
+    margin: -26px -12px -26px 0;
+}
+#hero3d canvas { display: block; width: 100% !important; height: 100% !important; }
+#hero3d .hero-fallback {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.6s ease;
+}
+#hero3d.is-live .hero-fallback { opacity: 0; }
+
+/* ─── Status chips ───────────────────────────────────────────────────────── */
+#status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+#status-bar .status-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+#status-bar .status-item strong { font-weight: 600; }
+.dot-online, .dot-offline {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+}
+.dot-online  { background: #2FAE6B; box-shadow: 0 0 0 3px rgba(47, 174, 107, 0.18); }
+.dot-offline { background: #D9534F; box-shadow: 0 0 0 3px rgba(217, 83, 79, 0.15); }
+
+/* ─── Cards ──────────────────────────────────────────────────────────────── */
+/* No transforms, filters or z-index here: each would create a stacking
+   context that traps the language dropdown's popup underneath. */
+.input-card, .output-card, #lang-panel {
+    background: var(--card) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: none !important;
+    padding: 16px !important;
+}
+.input-card { margin-bottom: 12px; }
+/* gr.Group paints its children on grey with 1px seams; keep the card flat white. */
+.input-card, .output-card {
+    gap: 10px !important;
+    --block-background-fill: var(--card);
+    --background-fill-secondary: var(--card);
+    --block-border-color: transparent;
+    --block-border-width: 0px;
+    --block-label-background-fill: var(--card);
+}
+.input-card > *, .output-card > * { background: var(--card) !important; border: none !important; }
+.output-card { height: 100%; }
+
+.section-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 10px 2px;
+}
+
+/* ─── Language panel + dropdown popup ────────────────────────────────────── */
+#lang-panel {
+    position: relative;
+    z-index: 200;
+    margin-bottom: 12px;
+}
+#lang-panel,
+#lang-panel > *,
+.lang-dropdown,
+.lang-dropdown > *,
+.lang-dropdown .wrap { overflow: visible !important; }
+.lang-dropdown .wrap { position: relative !important; }
+.lang-dropdown ul {
+    position: absolute !important;
+    top: calc(100% + 4px) !important;
+    left: 0 !important; right: 0 !important;
+    width: 100% !important;
+    z-index: 9999 !important;
+    max-height: 320px !important;
+    overflow-y: auto !important;
+    background: var(--card) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 12px 32px rgba(18, 61, 42, 0.12) !important;
+    padding: 4px 0 !important;
+    margin: 0 !important;
+}
+.lang-dropdown ul li {
+    padding: 8px 14px !important;
+    font-size: 0.92rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    cursor: pointer !important;
+}
+.lang-dropdown ul li:hover { background: var(--green-50) !important; }
+.lang-dropdown ul li[aria-selected="true"] { color: var(--green-700) !important; font-weight: 600 !important; }
+
+/* ─── Buttons ────────────────────────────────────────────────────────────── */
+#analyze-btn {
+    width: 100% !important;
+    padding: 14px 24px !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    color: #fff !important;
+    background: var(--green-700) !important;
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    transition: background 0.15s ease !important;
+}
+#analyze-btn:hover  { background: var(--green-900) !important; }
+#analyze-btn:active { background: var(--green-900) !important; }
+
+#transcribe-btn {
+    margin-top: 8px !important;
+    color: var(--green-700) !important;
+    background: var(--card) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 10px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+}
+#transcribe-btn:hover { background: var(--green-50) !important; border-color: var(--green-100) !important; }
+
+/* ─── Report ─────────────────────────────────────────────────────────────── */
+#output-box textarea {
+    font-family: 'Noto Sans', 'Inter', 'Segoe UI', sans-serif !important;
+    font-size: 0.98rem !important;
+    line-height: 1.8 !important;
+    color: var(--text) !important;
+    background: var(--green-50) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 18px !important;
+}
+
+/* ─── Examples ───────────────────────────────────────────────────────────── */
+#examples {
+    margin-top: 18px !important;
+    padding: 16px !important;
+    background: var(--card) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--radius) !important;
+}
+#examples img { border-radius: 8px !important; object-fit: cover !important; }
+#examples tr:hover td { background: var(--green-50) !important; }
+
+/* ─── Disclaimer ─────────────────────────────────────────────────────────── */
+#disclaimer {
+    margin-top: 14px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--muted);
+    border-left: 3px solid var(--green-700);
+    background: transparent;
+}
+#disclaimer strong { color: var(--text); }
+
+/* ─── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    #app-header { padding: 20px; min-height: 0; }
+    #app-header .header-title { font-size: 1.6rem; }
+    #hero3d { display: none; }
+}
