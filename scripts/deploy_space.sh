@@ -36,19 +36,19 @@ GIT_INDEX_FILE="$tmp_index" git read-tree "$source_ref"
 GIT_INDEX_FILE="$tmp_index" git update-index --cacheinfo "100644,$readme_blob,README.md"
 tree="$(GIT_INDEX_FILE="$tmp_index" git write-tree)"
 
-# Parent: the local deploy branch, else whatever the Space currently runs.
-if parent="$(git rev-parse -q --verify "refs/heads/$deploy_branch")"; then :
-else
-  git fetch -q "$remote" main
-  parent="$(git rev-parse "$remote/main")"
-fi
+# Parent: what the Space runs now, so a rejected push never leaves a bad
+# commit for the next run to build on.
+git fetch -q "$remote" main
+parent="$(git rev-parse FETCH_HEAD)"
 
 if [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
-  echo "$deploy_branch already matches $source_ref@$source_sha; pushing anyway."
-else
-  commit="$(git commit-tree "$tree" -p "$parent" -m "Deploy $source_ref@$source_sha to the Space")"
-  git update-ref "refs/heads/$deploy_branch" "$commit"
-  echo "Built $deploy_branch $(git rev-parse --short "$commit") from $source_ref@$source_sha."
+  echo "The Space already runs $source_ref@$source_sha; nothing to push."
+  exit 0
 fi
 
+commit="$(git commit-tree "$tree" -p "$parent" -m "Deploy $source_ref@$source_sha to the Space")"
+git update-ref "refs/heads/$deploy_branch" "$commit"
+echo "Built $deploy_branch $(git rev-parse --short "$commit") from $source_ref@$source_sha."
+
+# The Space refuses binary files over about 100 KB that are not in Xet storage.
 git push "$remote" "$deploy_branch:main"
