@@ -1,24 +1,22 @@
 """ASHA Sahayak — entry point (Hugging Face Spaces: ``app_file: app.py``).
 
-Run locally with ``python app.py``. See ``ui.py`` for the interface and
-``model.py`` for inference.
+Run locally with ``python app.py``. The interface lives in ``asha_sahayak.ui``
+and model access in ``asha_sahayak.inference``.
 """
 import logging
-from pathlib import Path
 
-from compat import patch_gradio_client
+from asha_sahayak.compat import patch_gradio_client
 
 patch_gradio_client()  # must run before Gradio generates its API info
 
-from config import GRADIO_SERVER_PORT, GRADIO_SHARE  # noqa: E402
-from ui import build_demo  # noqa: E402
-from utils import setup_logging  # noqa: E402
+from asha_sahayak.config import GRADIO_SERVER_PORT, GRADIO_SHARE, PROJECT_ROOT  # noqa: E402
+from asha_sahayak.logging_setup import setup_logging  # noqa: E402
+from asha_sahayak.ui import build_demo  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
-BASE_DIR = Path(__file__).parent
-SSL_CERT = BASE_DIR / "cert.pem"
-SSL_KEY = BASE_DIR / "key.pem"
+SSL_CERT = PROJECT_ROOT / "cert.pem"
+SSL_KEY = PROJECT_ROOT / "key.pem"
 
 setup_logging()
 demo = build_demo()

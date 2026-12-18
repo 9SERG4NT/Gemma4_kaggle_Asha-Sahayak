@@ -7,12 +7,18 @@ Requires Ollama running locally with gemma4:e4b pulled (USE_OLLAMA=true),
 OR HF_TOKEN set (USE_OLLAMA=false). Skipped automatically when no backend is
 available; deselect explicitly with: -m "not integration".
 """
+import unicodedata
+
 import pytest
 from PIL import Image, ImageDraw
 
-from config import HF_TOKEN, USE_OLLAMA
-from model import ollama_status, run_inference
-from utils import contains_devanagari
+from asha_sahayak.config import HF_TOKEN, USE_OLLAMA
+from asha_sahayak.inference import ollama_status, run_inference
+
+
+def contains_devanagari(text: str) -> bool:
+    """Return True if text contains at least one Devanagari character."""
+    return any(unicodedata.name(ch, "").startswith("DEVANAGARI") for ch in text)
 
 
 def _backend_available() -> bool:

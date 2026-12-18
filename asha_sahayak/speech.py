@@ -1,7 +1,8 @@
+"""Speech-to-text via faster-whisper (loaded lazily on first use)."""
 import logging
 import os
 
-from config import WHISPER_MODEL_SIZE
+from asha_sahayak.config import WHISPER_MODEL_SIZE
 
 logger = logging.getLogger(__name__)
 

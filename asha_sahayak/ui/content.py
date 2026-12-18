@@ -1,0 +1,63 @@
+"""Static copy and data for the UI: sample cases, placeholder text, page head, scroll helper."""
+
+# (image, symptom text, dropdown choice). Symptom text may be in any language.
+# Image credits: demo/sample_images/CREDITS.md
+EXAMPLES = [
+    ["demo/sample_images/dog_bite.jpg",
+     "कुत्र्याने हातावर चावा घेतला, जखमेतून थोडे रक्त येत आहे.",
+     "Marathi (मराठी)"],
+    ["demo/sample_images/burn_blister.jpg",
+     "गरम तेल से हाथ जल गया, बड़ा छाला बन गया है।",
+     "Hindi (हिन्दी)"],
+    ["demo/sample_images/chickenpox.jpg",
+     "৫ বছরের শিশু, দুই দিন ধরে জ্বর আর পেটে চুলকানিযুক্ত ফুসকুড়ি।",
+     "Bengali (বাংলা)"],
+    ["demo/sample_images/ringworm.jpg",
+     "கையில் வட்ட வடிவ அரிப்பு தடிப்பு, இரண்டு வாரமாக பெரிதாகிறது.",
+     "Tamil (தமிழ்)"],
+    ["demo/sample_images/scabies.jpg",
+     "Itchy rash on the hand and between the fingers, worse at night. Children at home are itching too.",
+     "Telugu (తెలుగు)"],
+    ["demo/sample_images/jaundice_eyes.jpg",
+     "Eyes yellow for 5 days, dark urine, no appetite, feels weak.",
+     "Gujarati (ગુજરાતી)"],
+    ["demo/sample_images/cellulitis_infection.jpg",
+     "Leg is swollen, red, warm and painful since yesterday, mild fever.",
+     "English (English)"],
+]
+
+OUTPUT_PLACEHOLDER = (
+    "Add a photo and press Analyze.\n\n"
+    "The report appears here in the selected language, in three parts:\n"
+    "  • What I observe\n"
+    "  • Immediate first aid\n"
+    "  • Is urgent referral needed?"
+)
+
+DISCLAIMER_HTML = """
+<div id="disclaimer">
+  <strong>Triage aid only.</strong> ASHA Sahayak does not replace a medical diagnosis. Refer serious
+  or uncertain cases to a trained provider or the nearest health centre. Running locally via Ollama,
+  no patient data leaves the device.
+</div>
+"""
+
+
+# Inserted into <head> unmodified. Gradio scopes the `css=` stylesheet to its
+# inner .contain box, so rules for the page shell around it must live here.
+PAGE_HEAD = """
+<style>
+  @media (max-width: 640px) {
+    gradio-app main.fillable { padding-left: 12px !important; padding-right: 12px !important; }
+  }
+</style>
+"""
+
+# Phones stack the columns, so after Analyze bring the report into view.
+SCROLL_TO_REPORT_JS = """
+() => {
+  if (window.innerWidth < 960) {
+    document.getElementById("report-col")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+"""

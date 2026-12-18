@@ -150,29 +150,37 @@ Built a single `run_inference()` entry point that streams accumulated text from 
 
 ```
 asha-sahayak/
-├── app.py              # Entry point: wires the UI and launches Gradio (HTTPS if cert.pem/key.pem exist)
-├── ui.py               # Gradio layout, callbacks, header — 117 languages, streaming output
-├── assets/
-│   └── styles.css      # Animated theme (header, cards, dropdown, buttons)
-├── model.py            # Gemma 4 client: Ollama streaming + HF Inference API, one InferenceError
-├── prompts.py          # System + user prompt builders (language-injected, safety-enforced)
-├── audio.py            # faster-whisper STT
-├── config.py           # Environment-driven settings and tuning constants
-├── languages.py        # 117-language registry: name, native script, Whisper code, region
-├── utils.py            # Image resize, logging setup, Devanagari script detection
-├── compat.py           # gradio_client patch for Python 3.13 boolean JSON Schemas
-├── requirements.txt    # Pinned Python dependencies
-├── packages.txt        # System packages for HF Spaces (ffmpeg for audio)
-├── demo/
-│   └── sample_images/  # Test images for the demo
-├── notebook/
-│   └── asha_sahayak.ipynb  # Kaggle walkthrough notebook
-└── tests/
-    ├── test_prompts.py     # Static guardrail tests — no model needed, fast CI
-    ├── test_languages.py   # Language registry / dropdown helpers
-    ├── test_model_unit.py  # Backends with the network mocked
-    ├── test_ui.py          # Callback and header behaviour
-    └── test_model.py       # Live smoke tests (marker: integration) — auto-skipped without a backend
+├── app.py                  # Entry point: launches Gradio (HTTPS if cert.pem/key.pem exist)
+├── asha_sahayak/           # Application package
+│   ├── config.py           # Environment-driven settings and tuning constants
+│   ├── languages.py        # 117-language registry: name, native script, Whisper code, region
+│   ├── prompts.py          # System + user prompt builders (language-injected, safety-enforced)
+│   ├── imaging.py          # Image resize + JPEG/base64 encoding
+│   ├── speech.py           # faster-whisper speech-to-text
+│   ├── logging_setup.py    # Logging configuration
+│   ├── compat.py           # gradio_client patch for Python 3.13 boolean JSON Schemas
+│   ├── inference/          # Gemma 4 access — one contract, two backends
+│   │   ├── ollama.py       #   local streaming backend + server status probe
+│   │   ├── huggingface.py  #   hosted HF Inference API backend
+│   │   ├── request.py      #   prepares image + prompts once for either backend
+│   │   └── errors.py       #   InferenceError (message is safe to show users)
+│   └── ui/                 # Gradio interface
+│       ├── layout.py       #   build_demo(): assembles the Blocks app
+│       ├── callbacks.py    #   analyze / transcribe / placeholder handlers
+│       ├── header.py       #   hero header markup
+│       ├── content.py      #   sample cases, copy, page head
+│       └── theme.py        #   Gradio theme
+├── assets/                 # styles.css + hero3d.js (3D header)
+├── demo/sample_images/     # Sample patient photos (credits in CREDITS.md)
+├── notebook/asha_sahayak.ipynb  # Kaggle walkthrough notebook
+├── requirements.txt        # Python dependencies
+├── packages.txt            # System packages for HF Spaces (ffmpeg for audio)
+└── tests/                  # Mirrors the package layout
+    ├── test_prompts.py     #   guardrail tests — no model needed
+    ├── test_languages.py
+    ├── test_imaging.py
+    ├── inference/          #   backends with the network mocked; live smoke tests (marker: integration)
+    └── ui/                 #   callbacks, header, bundled assets
 ```
 
 ---
@@ -213,8 +221,11 @@ python app.py
 # Static guardrail tests — no model needed, completes in ~1 second
 python -m pytest tests/test_prompts.py -v
 
-# Full smoke tests — requires Ollama running with gemma4:e4b
-python -m pytest tests/ -v
+# Everything that needs no model or network
+python -m pytest -m "not integration"
+
+# Plus live smoke tests — requires Ollama running with gemma4:e4b (or HF_TOKEN)
+python -m pytest -v
 ```
 
 ---

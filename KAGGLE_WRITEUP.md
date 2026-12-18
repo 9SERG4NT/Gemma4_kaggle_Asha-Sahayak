@@ -68,7 +68,7 @@ ASHA Worker
     ├── Voice → faster-whisper (local STT) → Devanagari text → Gradio UI
     └── Typed text → Gradio UI
                           │
-                    model.py
+              asha_sahayak.inference
                           │
               ┌───────────┴───────────┐
               │ USE_OLLAMA=true        │ USE_OLLAMA=false

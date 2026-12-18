@@ -1,19 +1,13 @@
+"""Image preparation shared by every inference backend."""
+import base64
+import io
 import logging
-import unicodedata
 
 from PIL import Image
 
-from config import MAX_IMAGE_DIMENSION
+from asha_sahayak.config import IMAGE_JPEG_QUALITY, MAX_IMAGE_DIMENSION
 
 logger = logging.getLogger(__name__)
-
-
-def setup_logging(level: int = logging.INFO) -> None:
-    """Configure root logging. Call once from the application entry point."""
-    logging.basicConfig(
-        level=level,
-        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    )
 
 
 def resize_image(image: Image.Image) -> Image.Image:
@@ -32,6 +26,8 @@ def resize_image(image: Image.Image) -> Image.Image:
     return image.resize((new_w, new_h), Image.LANCZOS)
 
 
-def contains_devanagari(text: str) -> bool:
-    """Return True if text contains at least one Devanagari character."""
-    return any(unicodedata.name(ch, "").startswith("DEVANAGARI") for ch in text)
+def image_to_base64(image: Image.Image) -> str:
+    """Encode as base64 JPEG. Converts to RGB first so RGBA/palette PNGs don't crash."""
+    buf = io.BytesIO()
+    image.convert("RGB").save(buf, format="JPEG", quality=IMAGE_JPEG_QUALITY)
+    return base64.b64encode(buf.getvalue()).decode("utf-8")

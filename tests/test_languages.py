@@ -1,5 +1,5 @@
 """Static tests for the language registry and dropdown helpers."""
-from languages import (
+from asha_sahayak.languages import (
     DEFAULT_LANGUAGE,
     LANGUAGES,
     REGION_ORDER,

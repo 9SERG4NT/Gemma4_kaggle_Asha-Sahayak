@@ -5,7 +5,7 @@ No model or Ollama required.
 
 Run with: python -m pytest tests/test_prompts.py -v
 """
-from prompts import SYSTEM_PROMPT, USER_PROMPT, build_system_prompt, build_user_prompt
+from asha_sahayak.prompts import SYSTEM_PROMPT, USER_PROMPT, build_system_prompt, build_user_prompt
 
 
 def test_language_placeholder_injected():
