@@ -69,18 +69,57 @@ DISCLAIMER_HTML = """
 
 # Shown until (or instead of) the WebGL cross in assets/hero3d.js.
 _HERO_FALLBACK_SVG = """
-<svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
-  <circle cx="46" cy="46" r="40" fill="none" stroke="#8FCBA8" stroke-width="1.5"/>
-  <path d="M38 20h16v18h18v16H54v18H38V54H20V38h18z" fill="#1B6B45" stroke="#1B6B45"
+<svg width="120" height="120" viewBox="0 0 92 92" aria-hidden="true">
+  <circle cx="46" cy="46" r="40" fill="none" stroke="#BBF7D0" stroke-opacity="0.5" stroke-width="1.5"/>
+  <path d="M38 20h16v18h18v16H54v18H38V54H20V38h18z" fill="#86EFAC" stroke="#86EFAC"
         stroke-width="6" stroke-linejoin="round"/>
 </svg>
 """
+
+# Inserted into <head> unmodified. Gradio scopes the `css=` stylesheet to its
+# inner .contain box, so rules for the page shell around it must live here.
+PAGE_HEAD = """
+<style>
+  @media (max-width: 640px) {
+    gradio-app main.fillable { padding-left: 12px !important; padding-right: 12px !important; }
+  }
+</style>
+"""
+
+# Phones stack the columns, so after Analyze bring the report into view.
+_SCROLL_TO_REPORT_JS = """
+() => {
+  if (window.innerWidth < 960) {
+    document.getElementById("report-col")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+"""
+
+# Light-green buttons everywhere (Gradio's own buttons included).
+_THEME = gr.themes.Soft(
+    primary_hue="green",
+    secondary_hue="green",
+    neutral_hue="gray",
+    font=["Inter", "ui-sans-serif", "system-ui"],
+).set(
+    button_primary_background_fill="#86EFAC",
+    button_primary_background_fill_hover="#4ADE80",
+    button_primary_text_color="#04241A",
+    button_primary_border_color="#86EFAC",
+    button_secondary_background_fill="#DCFCE7",
+    button_secondary_background_fill_hover="#BBF7D0",
+    button_secondary_text_color="#0F5132",
+    button_secondary_border_color="#BBF7D0",
+    input_border_color="#E1EAE4",
+    input_border_color_focus="#4ADE80",
+    block_radius="18px",
+)
 
 
 # ── Header ─────────────────────────────────────────────────────────────────────
 
 def make_header(backend_ok: bool, backend_msg: str) -> str:
-    """Render the header: title, status chips and the 3D icon slot."""
+    """Render the hero: title, status chips and the 3D icon slot."""
     dot_class = "dot-online" if backend_ok else "dot-offline"
     if USE_OLLAMA:
         backend, model_name, mode = "Ollama", OLLAMA_MODEL, "Offline-first"
@@ -89,12 +128,12 @@ def make_header(backend_ok: bool, backend_msg: str) -> str:
     return f"""
 <div id="app-header">
   <div class="header-text">
-    <div class="header-eyebrow">Community health · Triage assistant</div>
-    <div class="header-title">
-      ASHA Sahayak<span class="header-title-native">आशा सहायक</span>
-    </div>
+    <span class="header-eyebrow"><span class="eyebrow-dot"></span>Gemma 4 · Community health</span>
+    <div class="header-title">ASHA Sahayak</div>
+    <div class="header-title-native">आशा सहायक · AI triage for frontline health workers</div>
     <div class="header-subtitle">
-      A photo and a few words in, first aid and referral advice out — in the worker's own language.
+      Snap a photo, describe the symptoms by text or voice, and get first-aid steps and a clear
+      referral decision, in the worker's own language.
     </div>
     <div id="status-bar">
       <span class="status-item"><span class="{dot_class}"></span>{backend}: <strong>{backend_msg}</strong></span>
@@ -147,8 +186,13 @@ def update_placeholder(lang_choice: str | None):
 
 # ── Layout ─────────────────────────────────────────────────────────────────────
 
-def _section_label(text: str) -> None:
-    gr.HTML(f'<div class="section-label">{text}</div>')
+def _step_head(step: int, title: str, hint: str = "") -> None:
+    """Numbered step heading for the input panel."""
+    hint_html = f'<span class="section-hint">{hint}</span>' if hint else ""
+    gr.HTML(
+        f'<div class="section-head"><span class="step">{step}</span>'
+        f'<span class="section-label">{title}</span>{hint_html}</div>'
+    )
 
 
 def build_demo() -> gr.Blocks:
@@ -159,53 +203,71 @@ def build_demo() -> gr.Blocks:
 
     with gr.Blocks(
         title="ASHA Sahayak — AI Health Triage",
-        theme=gr.themes.Soft(
-            primary_hue="green",
-            secondary_hue="green",
-            neutral_hue="gray",
-            font=["Inter", "ui-sans-serif", "system-ui"],
-        ),
+        theme=_THEME,
         css=CSS_PATH.read_text(encoding="utf-8"),
         js=HERO_JS_PATH.read_text(encoding="utf-8"),
+        head=PAGE_HEAD,
     ) as demo:
+
+        # The sample cards sit above the form, but gr.Examples needs the input
+        # components first: create them unrendered here, place them below.
+        lang_dropdown = gr.Dropdown(
+            choices=choices,
+            value=get_default_choice(),
+            label="",
+            show_label=False,
+            elem_classes=["lang-dropdown"],
+            render=False,
+        )
+        image_input = gr.Image(
+            label="",
+            show_label=False,
+            type="pil",
+            sources=["upload", "webcam"],
+            # Not mirror_webcam=False: Gradio 5.50 crashes on it when an example loads.
+            webcam_options=gr.WebcamOptions(mirror=False),
+            height=280,
+            elem_classes=["patient-image"],
+            render=False,
+        )
+        symptom_input = gr.Textbox(
+            label="",
+            show_label=False,
+            placeholder="Describe symptoms in the selected language or any language…",
+            lines=3,
+            render=False,
+        )
 
         gr.HTML(make_header(backend_ok, backend_msg))
 
-        with gr.Row(equal_height=False):
+        # Sample cases: a row of photo cards (swipeable on phones).
+        gr.HTML(
+            '<div class="block-title"><span class="title">Try a sample case</span>'
+            '<span class="sub">Real photos · tap one to load it into the form</span></div>'
+        )
+        gr.Examples(
+            examples=EXAMPLES,
+            inputs=[image_input, symptom_input, lang_dropdown],
+            label="Sample cases",
+            examples_per_page=len(EXAMPLES),
+            elem_id="examples",
+        )
 
-            # Inputs
-            with gr.Column(scale=5, min_width=320):
+        with gr.Row(equal_height=False, elem_id="workspace"):
+
+            # Inputs: three numbered steps, then Analyze.
+            with gr.Column(scale=5, min_width=320, elem_id="input-col"):
                 with gr.Column(elem_id="lang-panel"):
-                    _section_label(f"Report language · {len(choices)} available")
-                    lang_dropdown = gr.Dropdown(
-                        choices=choices,
-                        value=get_default_choice(),
-                        label="",
-                        show_label=False,
-                        elem_classes=["lang-dropdown"],
-                    )
+                    _step_head(1, "Report language", f"{len(choices)} available")
+                    lang_dropdown.render()
 
                 with gr.Group(elem_classes=["input-card"]):
-                    _section_label("Patient photo")
-                    image_input = gr.Image(
-                        label="",
-                        show_label=False,
-                        type="pil",
-                        sources=["upload", "webcam"],
-                        # Not mirror_webcam=False: Gradio 5.50 crashes on it when an example loads.
-                        webcam_options=gr.WebcamOptions(mirror=False),
-                        height=260,
-                        elem_classes=["patient-image"],
-                    )
+                    _step_head(2, "Patient photo", "Upload or use the camera")
+                    image_input.render()
 
                 with gr.Group(elem_classes=["input-card"]):
-                    _section_label("Symptoms · optional")
-                    symptom_input = gr.Textbox(
-                        label="",
-                        show_label=False,
-                        placeholder="Describe symptoms in the selected language or any language…",
-                        lines=3,
-                    )
+                    _step_head(3, "Symptoms", "Optional · type or speak")
+                    symptom_input.render()
                     audio_input = gr.Audio(
                         label="",
                         show_label=False,
@@ -219,32 +281,29 @@ def build_demo() -> gr.Blocks:
                     )
 
                 analyze_btn = gr.Button(
-                    "Analyze",
+                    "Analyze patient  →",
                     elem_id="analyze-btn",
                     variant="primary",
                 )
 
             # Output
-            with gr.Column(scale=6, min_width=360):
+            with gr.Column(scale=6, min_width=320, elem_id="report-col"):
                 with gr.Group(elem_classes=["output-card"]):
-                    _section_label("Triage report")
+                    gr.HTML(
+                        '<div class="report-head"><div>'
+                        '<div class="section-label">Triage report</div>'
+                        '<div class="report-sub">Observation · First aid · Referral decision</div>'
+                        '</div><span class="report-pill">Gemma 4</span></div>'
+                    )
                     output_box = gr.Textbox(
                         label="",
                         show_label=False,
-                        lines=24,
+                        lines=22,
                         max_lines=32,
                         interactive=False,
                         elem_id="output-box",
                         placeholder=OUTPUT_PLACEHOLDER,
                     )
-
-        gr.Examples(
-            examples=EXAMPLES,
-            inputs=[image_input, symptom_input, lang_dropdown],
-            label="Sample cases · click one to load it",
-            examples_per_page=len(EXAMPLES),
-            elem_id="examples",
-        )
 
         gr.HTML(DISCLAIMER_HTML)
 
@@ -259,6 +318,7 @@ def build_demo() -> gr.Blocks:
             inputs=[image_input, symptom_input, lang_dropdown],
             outputs=[output_box],
         )
+        analyze_btn.click(fn=None, js=_SCROLL_TO_REPORT_JS)
         lang_dropdown.change(
             fn=update_placeholder,
             inputs=[lang_dropdown],

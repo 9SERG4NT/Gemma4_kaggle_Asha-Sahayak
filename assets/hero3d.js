@@ -38,11 +38,11 @@ async () => {
   const camera = new THREE.PerspectiveCamera(32, width() / height(), 0.1, 100);
   camera.position.set(0, 0, 10);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xcfe8d8, 1.5));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x0a3a2a, 1.6));
   const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
   keyLight.position.set(3, 4, 6);
   scene.add(keyLight);
-  const rimLight = new THREE.DirectionalLight(0xbfeccf, 0.9);
+  const rimLight = new THREE.DirectionalLight(0x86efac, 1.4);
   rimLight.position.set(-4, -2, -3);
   scene.add(rimLight);
 
@@ -59,7 +59,9 @@ async () => {
   });
   crossGeometry.center();
   const cross = new THREE.Mesh(crossGeometry, new THREE.MeshPhysicalMaterial({
-    color: 0x1b6b45, roughness: 0.32, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.25,
+    // Mint, with a faint green glow so it reads against the dark forest hero.
+    color: 0x86efac, emissive: 0x16a34a, emissiveIntensity: 0.18,
+    roughness: 0.28, metalness: 0.05, clearcoat: 0.8, clearcoatRoughness: 0.2,
   }));
 
   const rig = new THREE.Group();
@@ -70,11 +72,13 @@ async () => {
   // Orbit ring with three beads riding on it.
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(2.45, 0.022, 12, 180),
-    new THREE.MeshBasicMaterial({ color: 0x8fcba8, transparent: true, opacity: 0.75 }),
+    new THREE.MeshBasicMaterial({ color: 0xbbf7d0, transparent: true, opacity: 0.45 }),
   );
   ring.rotation.set(1.15, 0.25, 0);
   rig.add(ring);
-  const beadMaterial = new THREE.MeshStandardMaterial({ color: 0x2fae6b, roughness: 0.4 });
+  const beadMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff, emissive: 0xbbf7d0, emissiveIntensity: 0.6, roughness: 0.4,
+  });
   const beads = [0, 1, 2].map(() => {
     const bead = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 24), beadMaterial);
     ring.add(bead);
@@ -83,7 +87,7 @@ async () => {
 
   // A few translucent "cells" drifting behind.
   const cellMaterial = new THREE.MeshStandardMaterial({
-    color: 0xa7dcbc, roughness: 0.6, transparent: true, opacity: 0.55,
+    color: 0x4ade80, roughness: 0.6, transparent: true, opacity: 0.35,
   });
   const cells = Array.from({ length: 9 }, (_, i) => {
     const cell = new THREE.Mesh(new THREE.SphereGeometry(0.08 + (i % 3) * 0.05, 20, 20), cellMaterial);
