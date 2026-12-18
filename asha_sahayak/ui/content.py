@@ -1,5 +1,5 @@
 """Static copy and data for the UI: sample cases, placeholder text, page head, scroll helper."""
-from asha_sahayak.config import PROJECT_ROOT
+from asha_sahayak.config import PROJECT_ROOT, USE_OLLAMA
 
 _SAMPLES = PROJECT_ROOT / "demo" / "sample_images"
 
@@ -38,11 +38,16 @@ OUTPUT_PLACEHOLDER = (
     "  • Is urgent referral needed?"
 )
 
-DISCLAIMER_HTML = """
+_PRIVACY_NOTE = (
+    "Running locally via Ollama: no patient data leaves this device."
+    if USE_OLLAMA else
+    "This hosted demo sends the photo and symptoms to a cloud model: do not upload real patient photos."
+)
+
+DISCLAIMER_HTML = f"""
 <div id="disclaimer">
   <strong>Triage aid only.</strong> ASHA Sahayak does not replace a medical diagnosis. Refer serious
-  or uncertain cases to a trained provider or the nearest health centre. Running locally via Ollama,
-  no patient data leaves the device.
+  or uncertain cases to a trained provider or the nearest health centre. {_PRIVACY_NOTE}
 </div>
 """
 

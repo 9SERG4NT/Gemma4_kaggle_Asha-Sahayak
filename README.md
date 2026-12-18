@@ -207,7 +207,7 @@ Tuning constants (Ollama context size and output cap, image size, timeouts) live
 ```bash
 pip install pytest
 
-# Everything that needs no model and no network (56 tests, a few seconds)
+# Everything that needs no model and no network (58 tests, a few seconds)
 python -m pytest -m "not integration"
 
 # Just the prompt safety rules
